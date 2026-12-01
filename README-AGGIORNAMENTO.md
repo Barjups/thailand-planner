@@ -26,3 +26,6 @@
 - Avvisi in Itinerario, rimborsi mantenuti in Budget.
 - Inserimento di piu tratte nello stesso form, con gruppo generato automaticamente, prezzo una sola volta e scali visibili nella lista voli. Modifica delle tratte esistenti singolarmente.
 - Cache v10. Test Node: test-core.cjs e test-flights.cjs. Test browser e backend reale non verificati.
+
+## v5
+Asset JavaScript versionati e cache v11; precedenza alla rete per risorse locali. Totale viaggio (pagato + previsto), stato pagamento esplicito, eliminazione tratta o gruppo, conservazione storico. Prezzi uguali nello stesso gruppo contati una volta; importi diversi richiedono correzione manuale. Nessuna modifica al backend.
