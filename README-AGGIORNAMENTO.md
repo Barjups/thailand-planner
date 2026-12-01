@@ -29,3 +29,11 @@
 
 ## v5
 Asset JavaScript versionati e cache v11; precedenza alla rete per risorse locali. Totale viaggio (pagato + previsto), stato pagamento esplicito, eliminazione tratta o gruppo, conservazione storico. Prezzi uguali nello stesso gruppo contati una volta; importi diversi richiedono correzione manuale. Nessuna modifica al backend.
+
+
+## Versione 6
+- Schede voli compatte raggruppate per prenotazione e direzione, con dettagli espandibili, durata, scali e azioni.
+- Titoli leggibili per spese collegate ai voli, anche gia pagate; identificativi interni invariati.
+- Navigazione mobile unica con stato attivo, palette voli coordinata, rimborsi sotto il riepilogo, spaziature e focus.
+- Cache v12. Nessuna modifica al backend o alle chiavi di storage.
+- Test Node superati; browser bloccato da restrizione di navigazione, resa visiva e backend non verificati.
