@@ -20,3 +20,9 @@
 - `node test-core.cjs`: merge, conflitti, eliminazione, conversione e fusi orari.
 - Chromium con DOM isolato e dati sintetici: rendering senza eccezioni, una previsione per gruppo, durata volo, acconto 150 su 600 con residuo 450, rimborso separato.
 - Non verificati: backend reale, distribuzione su hosting, dipendenze CDN reali, installazione e cache PWA effettive su iPhone/Android, sincronizzazione end-to-end con due dispositivi. Navigazione verso il sito di test bloccata dall'ambiente; il test Chromium ha usato HTML e script iniettati localmente.
+
+## v4
+- Rimossi Home, Prenotazioni e importazione Saudia dal frontend; apertura su Itinerario.
+- Avvisi in Itinerario, rimborsi mantenuti in Budget.
+- Inserimento di piu tratte nello stesso form, con gruppo generato automaticamente, prezzo una sola volta e scali visibili nella lista voli. Modifica delle tratte esistenti singolarmente.
+- Cache v10. Test Node: test-core.cjs e test-flights.cjs. Test browser e backend reale non verificati.

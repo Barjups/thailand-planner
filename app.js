@@ -244,7 +244,7 @@ function thaiToggleTheme() {
             try { const cache=JSON.parse(localStorage.getItem(THAI_STORAGE)||'null'); if((thaiTokenLooksCurrent() || (!navigator.onLine && thaiToken)) && thaiValid(cache)) { tripData=thaiNormalize(cache); plannerReconcile(); renderApp(); } } catch(e) { console.warn('Cache non valida',e); }
             if(thaiDirty) { thaiShowSync(); if(navigator.onLine) setTimeout(thaiSyncPending,500); }
             else fetchDataFromSheet();
-            switchTab('home');
+            switchTab('itinerary');
             setInterval(()=>{if(!document.hidden && navigator.onLine && !thaiEditingVisible()){if(thaiDirty)thaiSyncPending();else fetchDataFromSheet();}},15000);
         }
         async function fetchDataFromSheet() {
@@ -1226,6 +1226,7 @@ function thaiToggleTheme() {
         const THAI_FLIGHT_FIELDS=['route','company','number','date','arrivalDate','depart','arrive','from','to','fromTerminal','toTerminal','duration','baggage','price','paidBy','reference','link','notes','bookingGroup','costCurrency','fromZone','toZone','checkinBy','budgetMode'];
         function thaiEditFlight(i=-1,dayIndex=-1,route="Interno"){
             thaiFlightEditIndex=i;
+            document.getElementById("thai-extra-legs").replaceChildren();
             const f=i>=0?(tripData.flights||[])[i]||{}:{};
             THAI_FLIGHT_FIELDS.forEach(field=>{const el=document.getElementById('thai-flight-'+field);if(el)el.value=field==='route'?(['Andata','Ritorno','Interno'].includes(f.route)?f.route:(f.international?'Andata':route)):(['date','arrivalDate'].includes(field)?thaiDateAsISO(f[field]):(f[field]??(field==='costCurrency'?'EUR':field==='budgetMode'?'auto':'')));});
             if(i<0&&dayIndex>=0){const d=tripData.days[dayIndex];const key=thaiDateAsISO(d?.date);if(key)document.getElementById('thai-flight-date').value=key;}
@@ -1241,23 +1242,42 @@ function thaiToggleTheme() {
             return -1;
         }
         function thaiDomesticForDay(index){return (tripData.flights||[]).map((f,i)=>({f,i})).filter(x=>thaiFlightDayIndex(x.f)===index || (x.f.arrivalDate && thaiDateAsISO(x.f.arrivalDate)===thaiDateAsISO(tripData.days[index]?.date))).map(({f,i})=>`<div class="rounded-xl border border-sky-300 dark:border-sky-700 bg-sky-50 dark:bg-sky-950/30 p-3 space-y-2 text-xs"><div class="flex items-center justify-between gap-2"><b>🛫 ${thaiEsc(f.company||'Volo interno')} ${thaiEsc(f.number||'')}</b><div class="flex gap-1">${thaiBtn('✏️',`thaiEditFlight(${i})`)}${thaiBtn('🗑️',`thaiDeleteFlight(${i})`)}</div></div><div class="flex items-center justify-between gap-2"><div><b class="text-base">${thaiEsc(f.from||'—')}</b><p>${thaiEsc(f.date||'')} ${thaiEsc(f.depart||'')}</p></div><span>✈️ ${thaiEsc(plannerFlightDuration(f))}</span><div class="text-right"><b class="text-base">${thaiEsc(f.to||'—')}</b><p>${thaiEsc(f.arrivalDate||f.date||'')} ${thaiEsc(f.arrive||'')}</p></div></div>${f.reference?`<p>PNR: <b>${thaiEsc(f.reference)}</b></p>`:''}${f.baggage?`<p>🧳 ${thaiEsc(f.baggage)}</p>`:''}${f.price?`<p>💶 ${thaiEsc(f.price)} ${thaiEsc(f.costCurrency||'EUR')} ${thaiEsc(f.paidBy||'')}</p>`:''}${thaiLink(f.link,'Apri prenotazione')}</div>`).join('');}
+        const THAI_LEG_FIELDS=['company','number','date','arrivalDate','depart','arrive','from','to','fromTerminal','toTerminal','duration','baggage','fromZone','toZone','checkinBy','notes'];
+        function thaiReadFlightMain(){return Object.fromEntries(THAI_FLIGHT_FIELDS.map(k=>[k,document.getElementById('thai-flight-'+k).value.trim()]));}
+        function thaiReadExtraLeg(el){return Object.fromEntries(THAI_LEG_FIELDS.map(k=>[k,el.querySelector('[data-leg-field="'+k+'"]').value.trim()]));}
+        function thaiAddFlightLeg(){
+            const host=document.getElementById('thai-extra-legs'), last=host.lastElementChild;
+            const prev=last?thaiReadExtraLeg(last):thaiReadFlightMain();
+            const panel=document.createElement('fieldset');panel.className='planner-panel grid sm:grid-cols-2 gap-3';
+            const title=document.createElement('legend');title.textContent='Tratta successiva / scalo';panel.append(title);
+            for(const k of THAI_LEG_FIELDS){const original=document.getElementById('thai-flight-'+k);const label=original.closest('label').cloneNode(true);const input=label.querySelector('input,select');input.removeAttribute('id');input.dataset.legField=k;input.value=({from:prev.to,fromZone:prev.toZone,fromTerminal:prev.toTerminal,date:prev.arrivalDate||prev.date,company:prev.company,baggage:prev.baggage})[k]||'';if(['date','from','to'].includes(k))input.required=true;panel.append(label);}
+            const remove=document.createElement('button');remove.type='button';remove.className='thai-action';remove.textContent='Rimuovi tratta';remove.onclick=()=>panel.remove();panel.append(remove);host.append(panel);
+        }
         function thaiSaveFlight(e){
-            e.preventDefault();const f={};THAI_FLIGHT_FIELDS.forEach(field=>{const el=document.getElementById('thai-flight-'+field);if(el)f[field]=el.value.trim();});f.international=f.route!=='Interno';
-            if(!f.from||!f.to||!f.date){alert('Inserisci aeroporti e data di partenza.');return;}
+            e.preventDefault();const f=thaiReadFlightMain();f.international=f.route!=='Interno';
+            const extra=[...document.getElementById('thai-extra-legs').children].map(thaiReadExtraLeg);
+            if(extra.length&&!f.bookingGroup)f.bookingGroup='VOL-'+PlannerCore.id();
+            const records=[f,...extra.map(x=>({...x,route:f.route,international:f.international,bookingGroup:f.bookingGroup,reference:f.reference,link:f.link,price:'',paidBy:f.paidBy,costCurrency:f.costCurrency,budgetMode:f.budgetMode}))];
+            for(let j=0;j<records.length;j++){const x=records[j];if(!x.from||!x.to||!x.date){alert('Inserisci aeroporti e data per ogni tratta.');return;}if(x.link){x.link=thaiUrl(x.link);if(!x.link){alert('Link non valido');return;}}const [dep,arr]=plannerFlightTimes(x);if(dep!==null&&arr!==null&&arr<dep){alert('Controlla data, orari e fusi della tratta '+(j+1));return;}if(j){const prev=records[j-1];if(prev.to.trim().toUpperCase()!==x.from.trim().toUpperCase()){alert('La tratta '+(j+1)+' deve partire dall’aeroporto di arrivo della tratta precedente.');return;}const prevArr=plannerFlightTimes(prev)[1];if(dep!==null&&prevArr!==null&&dep<prevArr){alert('Lo scalo della tratta '+(j+1)+' ha orari incompatibili.');return;}}}
             if(f.bookingGroup&&Number(f.price)>0&&tripData.flights.some((x,i)=>i!==thaiFlightEditIndex&&x.bookingGroup===f.bookingGroup&&Number(x.price)>0)){alert('Questo gruppo ha già un prezzo totale. Inseriscilo su una sola tratta.');return;}
-            if(f.link){f.link=thaiUrl(f.link);if(!f.link){alert('Link non valido');return;}}
             if(thaiFlightEditIndex>=0){tripData.flights[thaiFlightEditIndex]={...tripData.flights[thaiFlightEditIndex],...f};}else tripData.flights.push({...f,_uid:PlannerCore.id()});
+            for(const x of records.slice(1))tripData.flights.push({...x,_uid:PlannerCore.id()});
             thaiFlightModalClose();saveDataToSheet();renderApp();
+        }
+        function thaiFlightLayover(f){
+            if(!f.bookingGroup)return '';const [dep]=plannerFlightTimes(f);if(dep===null)return '';
+            const candidates=tripData.flights.filter(x=>x!==f&&x.bookingGroup===f.bookingGroup&&x.route===f.route&&String(x.to||'').trim().toUpperCase()===String(f.from||'').trim().toUpperCase()).map(x=>plannerFlightTimes(x)[1]).filter(x=>x!==null&&x<=dep);
+            return candidates.length?'Scalo a '+f.from+' · '+PlannerCore.duration(dep-Math.max(...candidates)):'';
         }
         function thaiDeleteFlight(i){if(!tripData.flights?.[i]||!confirm('Eliminare questo volo?'))return;tripData.flights.splice(i,1);saveDataToSheet();renderApp();}
         function thaiRenderFlights(){
             const el=document.getElementById('thai-flights-list'),dom=document.getElementById('thai-domestic-list');if(!el)return;
             const intl=(tripData.flights||[]).filter(f=>f.international).slice().sort((a,b)=>(a.date+' '+a.depart).localeCompare(b.date+' '+b.depart));
-            const intBlock=(a,title,theme)=>`<div class="rounded-xl border ${theme} p-3 space-y-3"><b>${title}</b>${a.map(f=>{const i=tripData.flights.indexOf(f);return `<div class="space-y-1 border-b border-current/10 pb-2"><div class="flex justify-between gap-2"><b>${thaiEsc(f.from||'')} → ${thaiEsc(f.to||'')}</b><span>${thaiEsc(plannerFlightDuration(f))}</span></div><div>${thaiEsc(f.company||'')} ${thaiEsc(f.number||'')} · ${thaiEsc(f.date||'')} ${thaiEsc(f.depart||'')} → ${thaiEsc(f.arrivalDate||f.date||'')} ${thaiEsc(f.arrive||'')}</div><div>Terminal ${thaiEsc(f.fromTerminal||'—')} → ${thaiEsc(f.toTerminal||'—')}</div>${f.reference?`<div>PNR: ${thaiEsc(f.reference)}</div>`:''}${f.baggage?`<div>Bagaglio: ${thaiEsc(f.baggage)}</div>`:''}${f.price?`<div>${thaiEsc(f.price)} ${thaiEsc(f.costCurrency||'EUR')} · ${thaiEsc(f.paidBy||'')}</div>`:''}${f.notes?`<div>${thaiEsc(f.notes)}</div>`:''}${thaiLink(f.link,'Apri prenotazione')}<div class="flex gap-2">${thaiBtn('Modifica',`thaiEditFlight(${i})`)}${thaiBtn('Elimina',`thaiDeleteFlight(${i})`)}</div></div>`;}).join('')}</div>`;
+            const intBlock=(a,title,theme)=>`<div class="rounded-xl border ${theme} p-3 space-y-3"><b>${title}</b>${a.map(f=>{const i=tripData.flights.indexOf(f);return `<div class="space-y-1 border-b border-current/10 pb-2">${thaiFlightLayover(f)?`<p class="text-xs font-bold">${thaiEsc(thaiFlightLayover(f))}</p>`:''}<div class="flex justify-between gap-2"><b>${thaiEsc(f.from||'')} → ${thaiEsc(f.to||'')}</b><span>${thaiEsc(plannerFlightDuration(f))}</span></div><div>${thaiEsc(f.company||'')} ${thaiEsc(f.number||'')} · ${thaiEsc(f.date||'')} ${thaiEsc(f.depart||'')} → ${thaiEsc(f.arrivalDate||f.date||'')} ${thaiEsc(f.arrive||'')}</div><div>Terminal ${thaiEsc(f.fromTerminal||'—')} → ${thaiEsc(f.toTerminal||'—')}</div>${f.reference?`<div>PNR: ${thaiEsc(f.reference)}</div>`:''}${f.baggage?`<div>Bagaglio: ${thaiEsc(f.baggage)}</div>`:''}${f.price?`<div>${thaiEsc(f.price)} ${thaiEsc(f.costCurrency||'EUR')} · ${thaiEsc(f.paidBy||'')}</div>`:''}${f.notes?`<div>${thaiEsc(f.notes)}</div>`:''}${thaiLink(f.link,'Apri prenotazione')}<div class="flex gap-2">${thaiBtn('Modifica',`thaiEditFlight(${i})`)}${thaiBtn('Elimina',`thaiDeleteFlight(${i})`)}</div></div>`;}).join('')}</div>`;
             const outbound=intl.filter(f=>f.route==='Andata'),inbound=intl.filter(f=>f.route==='Ritorno'),other=intl.filter(f=>!['Andata','Ritorno'].includes(f.route));
             el.innerHTML=`${outbound.length?intBlock(outbound,'ANDATA','border-emerald-300'):''}${inbound.length?intBlock(inbound,'RITORNO','border-violet-300'):''}${other.length?intBlock(other,'ALTRI VOLI','border-amber-300'):''}${!intl.length?'<p>Nessun volo internazionale.</p>':''}`;
             const domestic=(tripData.flights||[]).map((f,i)=>({f,i})).filter(x=>!x.f.international);
-            if(dom)dom.innerHTML=domestic.length?domestic.sort((a,b)=>(a.f.date||'').localeCompare(b.f.date||'')).map(({f,i})=>`<button type="button" class="w-full text-left p-2 rounded-lg bg-white/50 dark:bg-slate-800/50 border border-amber-200 dark:border-amber-800" onclick="thaiGoToDomestic(${i})"><b>${thaiEsc(f.date||'')}</b> · ${thaiEsc(f.from||'')} → ${thaiEsc(f.to||'')}<p>${thaiEsc(f.depart||'')} · ${thaiEsc(f.company||'')} ${thaiEsc(f.number||'')}</p></button>`).join(''):'<p class="opacity-75">Nessun volo interno. Aggiungili dopo la prenotazione.</p>';
+            if(dom)dom.innerHTML=domestic.length?domestic.sort((a,b)=>(a.f.date||'').localeCompare(b.f.date||'')).map(({f,i})=>`<button type="button" class="w-full text-left p-2 rounded-lg bg-white/50 dark:bg-slate-800/50 border border-amber-200 dark:border-amber-800" onclick="thaiGoToDomestic(${i})"><b>${thaiEsc(f.date||'')}</b> · ${thaiEsc(f.from||'')} → ${thaiEsc(f.to||'')}<p>${thaiEsc(f.depart||'')} · ${thaiEsc(f.company||'')} ${thaiEsc(f.number||'')}</p>${thaiFlightLayover(f)?`<p>${thaiEsc(thaiFlightLayover(f))}</p>`:''}</button>`).join(''):'<p class="opacity-75">Nessun volo interno. Aggiungili dopo la prenotazione.</p>';
         }
         function thaiGoToDomestic(i){const f=tripData.flights?.[i];if(!f)return;const n=thaiFlightDayIndex(f);switchTab('itinerary');if(n>=0){const cards=document.querySelectorAll('#days-container > .day-card');cards[n]?.scrollIntoView({behavior:'smooth',block:'start'});}else if(confirm('La data di partenza del volo ('+(f.date||'non indicata')+') non coincide con una giornata dell’itinerario. Vuoi correggere la data del volo?'))thaiEditFlight(i);}
         async function thaiShowBackups(){
