@@ -1271,7 +1271,7 @@ function thaiToggleTheme() {
         function thaiFlightLayover(f){
             if(!f.bookingGroup)return '';const [dep]=plannerFlightTimes(f);if(dep===null)return '';
             const airport=x=>String(x||'').match(/\b[A-Z]{3}\b/)?.[0]||String(x||'').trim().toUpperCase();
-            const candidates=tripData.flights.filter(x=>x!==f&&x.bookingGroup===f.bookingGroup&&x.route===f.route&&airport(x.to)===airport(f.from)).map(x=>plannerFlightTimes(x)[1]).filter(x=>x!==null&&x<=dep);
+            const candidates=tripData.flights.filter(x=>x!==f&&x.bookingGroup===f.bookingGroup&&x.route===f.route&&airport(x.to)===airport(f.from)).map(x=>plannerFlightTimes(x)[1]).filter(x=>x!==null&&x<=dep&&dep-x<24*3600000);
             return candidates.length?'Scalo a '+f.from+' · '+PlannerCore.duration(dep-Math.max(...candidates)):'';
         }
         function thaiDeleteFlight(i){const f=tripData.flights?.[i];if(!f||!confirm('Eliminare questa tratta? I pagamenti già registrati restano nello storico.'))return;const remaining=f.bookingGroup&&tripData.flights.find(x=>x!==f&&x.bookingGroup===f.bookingGroup);if(remaining&&Number(f.price)>0&&!tripData.flights.some(x=>x!==f&&x.bookingGroup===f.bookingGroup&&Number(x.price)>0)){Object.assign(remaining,{price:f.price,costCurrency:f.costCurrency,paidBy:f.paidBy,budgetMode:f.budgetMode,paymentStatus:f.paymentStatus,_budgetId:f._budgetId});}tripData.flights.splice(i,1);saveDataToSheet();renderApp();}
@@ -1295,7 +1295,7 @@ function thaiToggleTheme() {
         function thaiRenderFlights(){
             const el=document.getElementById('thai-flights-list'),dom=document.getElementById('thai-domestic-list');if(!el)return;
             const intl=[],domestic=[];
-            for(const [,fs] of plannerGroups()){const priced=fs.filter(f=>Number(f.price)>0);const amounts=new Set(priced.map(f=>f.price+' '+(f.costCurrency||'EUR')));const groups=new Map();for(const f of fs){const k=f.international?(f.route==='Ritorno'?'RITORNO':f.route==='Andata'?'ANDATA':'INTERNAZIONALE'):'INTERNO';if(!groups.has(k))groups.set(k,[]);groups.get(k).push(f);}const cards=[...groups].map(([label,legs])=>thaiFlightCard(legs,label));const money=amounts.size===1?`<div class="flight-booking-price"><span>Totale prenotazione</span><b>${thaiEsc([...amounts][0])}</b></div>`:amounts.size>1?'<div class="flight-booking-price">Verifica gli importi delle tratte</div>':'';const html=`<div class="flight-booking">${cards.join('')}${money}</div>`;(fs.some(f=>f.international)?intl:domestic).push(html);}
+            for(const [,fs] of plannerGroups()){const priced=fs.filter(f=>Number(f.price)>0);const amounts=new Set(priced.map(f=>f.price+' '+(f.costCurrency||'EUR')));const cards=plannerFlightJourneys(fs).map(({label,legs})=>thaiFlightCard(legs,label));const money=amounts.size===1?`<div class="flight-booking-price"><span>Totale prenotazione</span><b>${thaiEsc([...amounts][0])}</b></div>`:amounts.size>1?'<div class="flight-booking-price">Verifica gli importi delle tratte</div>':'';const html=`<div class="flight-booking">${cards.join('')}${money}</div>`;(fs.some(f=>f.international)?intl:domestic).push(html);}
             el.innerHTML=intl.join('')||'<p>Nessun volo internazionale.</p>';if(dom)dom.innerHTML=domestic.join('')||'<p>Nessun volo interno.</p>';
             [el,dom].filter(Boolean).forEach(host=>host.querySelectorAll('details[data-flight-key]').forEach(d=>d.addEventListener('toggle',()=>{if(d.open)thaiOpenFlightCards.add(d.dataset.flightKey);else thaiOpenFlightCards.delete(d.dataset.flightKey);}))); 
         }

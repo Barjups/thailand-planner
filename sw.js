@@ -1,16 +1,16 @@
 /* Thai Planner: static shell only. Never cache script.google.com responses or user data. */
-const CACHE_NAME='thai-planner-shell-v12';
+const CACHE_NAME='thai-planner-shell-v13';
 const SCOPE='/thailand-planner/';
 const BASE= SCOPE;
 const EXTERNAL_ASSETS=[
-  '/thailand-planner/app.js?v=12',
-  '/thailand-planner/planner-core.js?v=12',
-  '/thailand-planner/planner-features.js?v=12',
+  '/thailand-planner/app.js?v=13',
+  '/thailand-planner/planner-core.js?v=13',
+  '/thailand-planner/planner-features.js?v=13',
   '/thailand-planner/manifest.json',
   '/thailand-planner/apple-touch-icon.png',
   '/thailand-planner/icon-192.png',
   '/thailand-planner/icon-512.png',
-  '/thailand-planner/styles.css?v=12',
+  '/thailand-planner/styles.css?v=13',
   'https://cdn.tailwindcss.com',
   'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css',
   'https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap',
