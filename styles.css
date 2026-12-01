@@ -654,3 +654,31 @@ body[data-planner-ready="false"] #planner-loading{display:block}body[data-planne
 #planner-grand-total,#total-budget-sum{white-space:nowrap;flex-shrink:0;overflow-wrap:normal}
 /* The legacy .hidden fallback has !important; explicitly restore the dark-theme icon. */
 .dark .thai-header-tools .fa-sun.hidden{display:inline!important}
+
+/* Cursore per tutti gli elementi interattivi */
+button,
+a[href],
+[onclick],
+[role="button"],
+summary,
+select,
+input[type="checkbox"],
+input[type="radio"] {
+    cursor: pointer;
+}
+
+/* Elementi trascinabili */
+[draggable="true"] {
+    cursor: grab;
+}
+
+[draggable="true"]:active {
+    cursor: grabbing;
+}
+
+/* Elementi disabilitati */
+button:disabled,
+input:disabled,
+select:disabled {
+    cursor: not-allowed;
+}
