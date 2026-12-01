@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Thai Planner</title>
+    <title>Thai Planner</title><link rel="manifest" href="/thailand-planner/manifest.json">
     <meta name="description" content="Planner Thailandia: itinerario, budget, hotel e attività. Le modifiche offline sono sincronizzate alla riconnessione.">
     
     <!-- Icona iPhone -->
@@ -104,7 +104,7 @@
             <!-- Sidebar -->
             <aside id="planner-sidebar" class="w-full md:w-80 flex-shrink-0 flex flex-col space-y-4">
                 <nav aria-label="Sezioni del planner" class="planner-nav order-1 md:order-1 bg-white dark:bg-slate-800 p-2 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 grid grid-cols-2 md:grid-cols-1 gap-1">
-                    <button onclick="switchTab('itinerary')" data-tab="itinerary" class="tab-btn active w-full flex items-center gap-3 px-4 py-3 rounded-xl font-medium text-sm transition text-left text-brand-600 bg-brand-50 dark:bg-brand-900/30 dark:text-brand-400">
+                    <button class="tab-btn thai-action" data-tab="home" onclick="switchTab('home')">⌂ Home</button><button class="tab-btn thai-action" data-tab="bookings" onclick="switchTab('bookings')">Prenotazioni</button><button onclick="switchTab('itinerary')" data-tab="itinerary" class="tab-btn active w-full flex items-center gap-3 px-4 py-3 rounded-xl font-medium text-sm transition text-left text-brand-600 bg-brand-50 dark:bg-brand-900/30 dark:text-brand-400">
                         <i class="fa-solid fa-calendar-days text-base w-5 text-center"></i>
                         <span>Itinerario</span>
                     </button>
@@ -125,7 +125,7 @@
 
                 <!-- Voli -->
                 <section class="flight-card order-3 md:order-2 bg-amber-50 dark:bg-amber-950/20 text-slate-800 dark:text-slate-100 p-4 rounded-2xl border border-amber-200 dark:border-amber-800 shadow-sm space-y-3 text-xs">
-                  <div class="flex items-center justify-between gap-2 flex-wrap"><h2 class="font-bold text-base">✈️ Voli Saudia</h2></div>
+                  <div class="flex items-center justify-between gap-2 flex-wrap"><h2 class="font-bold text-base">✈️ Voli internazionali</h2><button type="button" class="thai-action" onclick="thaiEditFlight(-1,-1,'Andata')">+ Aggiungi</button></div>
                   <div id="thai-flights-list" class="space-y-2"><p>Accedi per visualizzare i voli.</p></div><div class="border-t border-amber-300 dark:border-amber-700 pt-3"><div class="flex items-center justify-between gap-2 mb-2"><h3 class="font-bold text-sm">🛫 Voli interni</h3><button type="button" onclick="thaiEditFlight(-1)" class="thai-action">+ Aggiungi</button></div><div id="thai-domestic-list" class="space-y-2"></div></div>
                 </section>
 
@@ -143,7 +143,7 @@
 
             <!-- Main Area -->
             <main class="order-2 md:order-2 flex-1 min-w-0">
-                <!-- Tab Itinerario -->
+                <section id="tab-home" class="tab-content hidden planner-panel" ><div id="planner-home"></div></section><section id="tab-bookings" class="tab-content hidden space-y-3"><h2>Prenotazioni</h2><select id="planner-book-filter" class="thai-field" onchange="plannerRenderExtras()"><option value="all">Tutte</option><option>Voli</option><option>Hotel</option><option>Trasporti</option><option>Attività</option></select><div id="planner-bookings"></div></section><!-- Tab Itinerario -->
                 <section id="tab-itinerary" class="tab-content space-y-4">
                     <div class="bg-white dark:bg-slate-800 p-4 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm flex justify-between items-center">
                         <div>
@@ -157,10 +157,10 @@
                     <div id="days-container" class="space-y-4"></div>
                 </section>
 
-                <section id="tab-today" class="tab-content hidden space-y-3"><div class="bg-white dark:bg-slate-800 rounded-2xl p-4 border border-teal-200 dark:border-teal-800"><div class="flex flex-wrap justify-between gap-2 items-center"><h2 class="font-bold text-lg">☀️ La tua giornata</h2><select id="thai-today-day" class="thai-field max-w-[220px]" onchange="thaiRenderToday()" aria-label="Seleziona giornata"></select></div><p class="text-xs opacity-75">Durante il viaggio viene selezionato automaticamente il giorno corrente. Puoi cambiare giornata dal menu.</p></div><div id="thai-today-content" class="space-y-3"></div></section>
+                <section id="tab-today" class="tab-content hidden space-y-3"><div class="bg-white dark:bg-slate-800 rounded-2xl p-4 border border-teal-200 dark:border-teal-800"><div class="flex flex-wrap justify-between gap-2 items-center"><h2 class="font-bold text-lg">☀️ La tua giornata</h2><select id="thai-today-day" class="thai-field max-w-[220px]" onchange="plannerSelectedDay=this.value;thaiRenderToday()" aria-label="Seleziona giornata"></select></div><p class="text-xs opacity-75">Durante il viaggio viene selezionato automaticamente il giorno corrente. Puoi cambiare giornata dal menu.</p></div><button class="thai-action" onclick="plannerSelectedDay=null;thaiRenderToday()">Torna a oggi</button><div id="thai-today-content" class="space-y-3"></div></section>
                 
                 <!-- Tab Budget -->
-                <section id="tab-budget" class="tab-content budget-page hidden space-y-4">
+                <section id="tab-budget" class="tab-content budget-page hidden space-y-4"><div id="planner-refunds" class="planner-panel"></div>
                     <div class="bg-white dark:bg-slate-800 p-5 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm space-y-4">
                         <div class="flex flex-wrap justify-between items-start gap-3 border-b border-slate-100 dark:border-slate-700 pb-3">
                             <div>
@@ -227,7 +227,7 @@
                         <div class="flex flex-wrap items-center gap-2 text-xs">
                             <label for="expense-category-filter" class="font-semibold">Filtra categoria</label>
                             <select id="expense-category-filter" onchange="renderBudget()" class="rounded-lg border border-slate-300 bg-white dark:bg-slate-700 px-2 py-1.5">
-                                <option value="all">Tutte</option><option>Hotel</option><option>Cibo</option><option>Trasporti</option><option>Attività</option><option>Shopping</option><option>Altro</option>
+                                <option value="all">Tutte</option><option>Voli</option><option>Hotel</option><option>Cibo</option><option>Trasporti</option><option>Attività</option><option>Shopping</option><option>Altro</option>
                             </select>
                             <span id="expense-filter-sum" class="text-slate-500"></span>
                         </div>
@@ -283,7 +283,7 @@
             </div>
             <div class="space-y-1 text-xs">
                 <label class="font-semibold text-slate-600 dark:text-slate-300">Importo (€)</label>
-                <input type="number" step="0.01" id="exp-amount-input" placeholder="0.00" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2">
+                <select id="planner-exp-currency" class="thai-field"><option>EUR</option><option>THB</option></select><input type="number" step="0.01" id="exp-amount-input" placeholder="0.00" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2">
             </div>
             <div class="space-y-1 text-xs">
                 <label class="font-semibold text-slate-600 dark:text-slate-300">Chi ha anticipato i soldi?</label>
@@ -303,7 +303,7 @@
             <div class="space-y-1 text-xs">
                 <label class="font-semibold text-slate-600 dark:text-slate-300">Categoria</label>
                 <select id="exp-category-input" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2">
-                    <option>Altro</option><option>Hotel</option><option>Cibo</option><option>Trasporti</option><option>Attività</option><option>Shopping</option>
+                    <option>Altro</option><option>Voli</option><option>Hotel</option><option>Cibo</option><option>Trasporti</option><option>Attività</option><option>Shopping</option>
                 </select>
             </div>
             <div class="flex justify-end gap-2 pt-2">
@@ -331,8 +331,8 @@
         <h2 id="thai-forecast-title" class="font-bold text-lg">Spesa futura prevista</h2>
         <input type="hidden" id="forecast-edit-index" value="-1">
         <label class="block text-sm font-semibold">Descrizione<input id="forecast-title" class="thai-field" required maxlength="120" placeholder="Es. Hotel ancora da pagare"></label>
-        <label class="block text-sm font-semibold">Costo previsto (€)<input id="forecast-amount" class="thai-field" required type="number" min="0" step="0.01"></label>
-        <label class="block text-sm font-semibold">Categoria<select id="forecast-category" class="thai-field"><option>Hotel</option><option>Cibo</option><option>Trasporti</option><option>Attività</option><option>Shopping</option><option>Altro</option></select></label>
+        <label class="block text-sm font-semibold">Costo previsto<select id="planner-forecast-currency" class="thai-field"><option>EUR</option><option>THB</option></select><input id="forecast-amount" class="thai-field" required type="number" min="0" step="0.01"></label>
+        <label class="block text-sm font-semibold">Categoria<select id="forecast-category" class="thai-field"><option>Voli</option><option>Hotel</option><option>Cibo</option><option>Trasporti</option><option>Attività</option><option>Shopping</option><option>Altro</option></select></label>
         <label class="block text-sm font-semibold">A carico di<select id="forecast-split" class="thai-field"><option value="uguale">50% Barbara · 50% Laura</option><option value="Barbara">Barbara 100%</option><option value="Laura">Laura 100%</option></select></label>
         <p class="text-xs text-slate-600 dark:text-slate-300">Quando paghi questa spesa, usa “Segna come pagata”: verrà spostata nelle spese effettive.</p>
         <div class="flex gap-2 justify-end"><button type="button" onclick="thaiCloseForecast()" class="thai-action">Annulla</button><button type="submit" class="rounded-lg px-4 py-2 bg-brand-600 text-white font-semibold">Salva previsione</button></div>
@@ -368,9 +368,9 @@
             </div>
         </form>
     </div>
-    <div id="thai-flight-modal" class="hidden fixed inset-0 z-[90] bg-black/65 items-center justify-center p-3 overflow-y-auto"><div class="bg-white dark:bg-slate-800 w-full max-w-xl rounded-xl p-5 my-8 mx-auto space-y-3"><h2 class="text-lg font-bold">✈️ Gestisci volo</h2><form onsubmit="thaiSaveFlight(event)" class="grid sm:grid-cols-2 gap-3"><input id="thai-flight-route" type="hidden" value="Interno"><label class="text-sm font-medium">Compagnia<input id="thai-flight-company" type="text" class="thai-field w-full" ></label><label class="text-sm font-medium">Numero volo<input id="thai-flight-number" type="text" class="thai-field w-full" ></label><label class="text-sm font-medium">Data<input id="thai-flight-date" type="date" class="thai-field w-full" ></label><label class="text-sm font-medium">Aeroporto partenza<input id="thai-flight-from" type="text" class="thai-field w-full" required></label><label class="text-sm font-medium">Aeroporto arrivo<input id="thai-flight-to" type="text" class="thai-field w-full" required></label><label class="text-sm font-medium">Orario partenza<input id="thai-flight-depart" type="time" class="thai-field w-full" ></label><label class="text-sm font-medium">Orario arrivo<input id="thai-flight-arrive" type="time" class="thai-field w-full" ></label><label class="text-sm font-medium">Data arrivo<input id="thai-flight-arrivalDate" type="date" class="thai-field w-full"></label><label class="text-sm font-medium">Terminal partenza<input id="thai-flight-fromTerminal" type="text" class="thai-field w-full"></label><label class="text-sm font-medium">Terminal arrivo<input id="thai-flight-toTerminal" type="text" class="thai-field w-full"></label><label class="text-sm font-medium">Durata volo (es. 1h 20m)<input id="thai-flight-duration" type="text" class="thai-field w-full"></label><label class="text-sm font-medium">Bagaglio<input id="thai-flight-baggage" type="text" class="thai-field w-full"></label><label class="text-sm font-medium">Prezzo €<input id="thai-flight-price" type="number" min="0" step="0.01" class="thai-field w-full"></label><label class="text-sm font-medium">Pagato da<select id="thai-flight-paidBy" class="thai-field w-full"><option value="">Da definire</option><option value="Barbara">Barbara</option><option value="Laura">Laura</option></select></label><label class="text-sm font-medium">PNR prenotazione<input id="thai-flight-reference" type="text" class="thai-field w-full" ></label><label class="text-sm font-medium">Link biglietto<input id="thai-flight-link" type="text" class="thai-field w-full" ></label><label class="text-sm font-medium">Note<input id="thai-flight-notes" type="text" class="thai-field w-full" ></label><div class="sm:col-span-2 flex justify-end gap-2"><button type="button" onclick="thaiFlightModalClose()" class="thai-action">Annulla</button><button type="submit" class="thai-action">Salva volo</button></div></form></div></div>
+    <div id="thai-flight-modal" class="hidden fixed inset-0 z-[90] bg-black/65 items-center justify-center p-3 overflow-y-auto"><div class="bg-white dark:bg-slate-800 w-full max-w-xl rounded-xl p-5 my-8 mx-auto space-y-3"><h2 class="text-lg font-bold">✈️ Gestisci volo</h2><form onsubmit="thaiSaveFlight(event)" class="grid sm:grid-cols-2 gap-3"><label class="text-sm font-medium">Tipologia<select id="thai-flight-route" class="thai-field w-full"><option value="Andata">Andata</option><option value="Ritorno">Ritorno</option><option value="Interno">Interno</option></select></label><label class="text-sm font-medium">Compagnia<input id="thai-flight-company" type="text" class="thai-field w-full" ></label><label class="text-sm font-medium">Numero volo<input id="thai-flight-number" type="text" class="thai-field w-full" ></label><label class="text-sm font-medium">Data<input id="thai-flight-date" type="date" class="thai-field w-full" ></label><label class="text-sm font-medium">Aeroporto partenza<input id="thai-flight-from" type="text" class="thai-field w-full" required></label><label class="text-sm font-medium">Aeroporto arrivo<input id="thai-flight-to" type="text" class="thai-field w-full" required></label><label class="text-sm font-medium">Orario partenza<input id="thai-flight-depart" type="time" class="thai-field w-full" ></label><label class="text-sm font-medium">Orario arrivo<input id="thai-flight-arrive" type="time" class="thai-field w-full" ></label><label class="text-sm font-medium">Data arrivo<input id="thai-flight-arrivalDate" type="date" class="thai-field w-full"></label><label class="text-sm font-medium">Terminal partenza<input id="thai-flight-fromTerminal" type="text" class="thai-field w-full"></label><label class="text-sm font-medium">Terminal arrivo<input id="thai-flight-toTerminal" type="text" class="thai-field w-full"></label><label class="text-sm font-medium">Durata volo (es. 1h 20m)<input id="thai-flight-duration" type="text" class="thai-field w-full"></label><label class="text-sm font-medium">Bagaglio<input id="thai-flight-baggage" type="text" class="thai-field w-full"></label><label class="text-sm font-medium">Prezzo totale (una sola tratta per gruppo)<input id="thai-flight-price" type="number" min="0" step="0.01" class="thai-field w-full"></label><label class="text-sm font-medium">Pagato da<select id="thai-flight-paidBy" class="thai-field w-full"><option value="">Da definire</option><option value="Barbara">Barbara</option><option value="Laura">Laura</option></select></label><label class="text-sm font-medium">PNR prenotazione<input id="thai-flight-reference" type="text" class="thai-field w-full" ></label><label class="text-sm font-medium">Link biglietto<input id="thai-flight-link" type="text" class="thai-field w-full" ></label><label>Gruppo prenotazione (stesso codice per tutte le tratte)<input id="thai-flight-bookingGroup" class="thai-field"></label><label>Budget<select id="thai-flight-budgetMode" class="thai-field"><option value="auto">Collega automaticamente</option><option value="manual">Già registrato separatamente / escludi</option></select></label><label>Valuta<select id="thai-flight-costCurrency" class="thai-field"><option>EUR</option><option>THB</option></select></label><label>Fuso partenza (IANA, es. Europe/Rome)<input id="thai-flight-fromZone" class="thai-field"></label><label>Fuso arrivo (IANA, es. Asia/Bangkok)<input id="thai-flight-toZone" class="thai-field"></label><label>Apertura check-in<input id="thai-flight-checkinBy" type="datetime-local" class="thai-field"></label><label class="text-sm font-medium">Note<input id="thai-flight-notes" type="text" class="thai-field w-full" ></label><div class="sm:col-span-2 flex justify-end gap-2"><button type="button" onclick="thaiFlightModalClose()" class="thai-action">Annulla</button><button type="submit" class="thai-action">Salva volo</button></div></form></div></div>
     <div id="thai-backups-modal" class="hidden fixed inset-0 z-[90] bg-black/65 p-3 overflow-y-auto"><div class="bg-white dark:bg-slate-800 rounded-2xl p-5 max-w-xl mx-auto my-8 space-y-3"><h2 class="font-bold text-lg">🗂️ Backup del planner</h2><p class="text-xs opacity-75">Il ripristino sostituisce i dati attuali per entrambi i dispositivi. Prima viene conservato un backup della versione corrente.</p><div id="thai-backups-list"></div><button class="thai-action" onclick="document.getElementById('thai-backups-modal').classList.add('hidden')">Chiudi</button></div></div>
 
-    <script src="/thailand-planner/app.js" defer></script>
-</body>
+    <script src="/thailand-planner/planner-core.js" defer></script><script src="/thailand-planner/app.js" defer></script><script src="/thailand-planner/planner-features.js" defer></script>
+<nav class="planner-mobile-nav" aria-label="Navigazione rapida"><button onclick="switchTab('home')">⌂ Home</button><button onclick="switchTab('itinerary')">Viaggio</button><button onclick="switchTab('bookings')">Booking</button><button onclick="switchTab('budget')">Budget</button><button onclick="switchTab('today')">Oggi</button></nav></body>
 </html>

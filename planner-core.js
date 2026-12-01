@@ -1,0 +1,13 @@
+/* Version 3: pure helpers for dates, payments and record reconciliation. */
+const PlannerCore = (() => {
+ const round=n=>Math.round((n+Number.EPSILON)*100)/100;
+ const equal=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+ const id=()=>globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
+ const stable=(s)=>{let h=2166136261;for(const c of s){h=Math.imul(h^c.charCodeAt(0),16777619);}return (h>>>0).toString(36);};
+ function identify(d){for(const k of ['days','todos','notes','expenses','plannedExpenses','flights']){const seen=new Set();(d[k]||[]).forEach((r,i)=>{if(!r._uid||seen.has(r._uid))r._uid='legacy-'+k+'-'+stable(JSON.stringify(r))+'-'+i;seen.add(r._uid);if(k==='days'){for(const sub of ['activities','transports']) (r[sub]||[]).forEach((x,j)=>{if(!x._uid)x._uid=r._uid+'-'+sub+'-'+j;});if(r.hotel&&!r.hotel._uid)r.hotel._uid=r._uid+'-hotel';}});}return d;}
+ function merge(base,local,remote){if(equal(local,base))return remote;if(equal(remote,base)||equal(local,remote))return local;const valid=a=>a.every(x=>x&&x._uid)&&new Set(a.map(x=>x._uid)).size===a.length;if(![base,local,remote].every(valid))return null;const maps=[base,local,remote].map(a=>new Map(a.map(x=>[x._uid,x])));const result=new Map();for(const key of new Set([...maps[0].keys(),...maps[1].keys(),...maps[2].keys()])){const [b,l,r]=maps.map(m=>m.get(key));let v;if(equal(l,b))v=r;else if(equal(r,b)||equal(l,r))v=l;else return null;if(v!==undefined)result.set(key,v);}const order=a=>a.filter(x=>maps[0].has(x._uid)&&result.has(x._uid)).map(x=>x._uid);const bo=order(base),lo=order(local),ro=order(remote);if(!equal(lo,bo)&&!equal(ro,bo)&&!equal(lo,ro))return null;const preferred=!equal(lo,bo)?local:remote;return [...new Set([...preferred,...local,...remote].map(x=>x._uid))].filter(k=>result.has(k)).map(k=>result.get(k));}
+ function instant(date,time,zone){if(!/^\d{4}-\d{2}-\d{2}$/.test(date||'')||!/^\d{2}:\d{2}$/.test(time||'')||!zone)return null;try{const target=Date.parse(date+'T'+time+':00Z');if(!Number.isFinite(target))return null;const fmt=new Intl.DateTimeFormat('en-CA',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});let t=target;const local=x=>{const p=Object.fromEntries(fmt.formatToParts(x).map(a=>[a.type,a.value]));return Date.parse(`${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}:00Z`);};for(let i=0;i<4;i++)t+=target-local(t);return local(t)===target?t:null;}catch{return null;}}
+ const duration=ms=>`${Math.floor(ms/3600000)}h ${Math.floor(ms/60000)%60}m`;
+ const euro=(amount,currency,rate)=>round(Number(amount)/(currency==='THB'?rate:1));
+ return {round,equal,id,identify,merge,instant,duration,euro};
+})();

@@ -1,0 +1,10 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const core=vm.runInNewContext(fs.readFileSync(__dirname+'/planner-core.js','utf8')+'\nPlannerCore');
+const a={_uid:'a',value:1},b={_uid:'b',value:1};
+const merged=core.merge([a,b],[{...a,value:2},b],[a,{...b,value:3}]);
+assert.equal(merged.find(x=>x._uid==='a').value,2);assert.equal(merged.find(x=>x._uid==='b').value,3);
+assert.equal(core.merge([a],[{...a,value:2}],[{...a,value:3}]),null);
+assert.equal(core.merge([a,b],[b],[a,{...b,value:3}]).length,1);
+assert.equal(core.euro(3850,'THB',38.5),100);
+const dep=core.instant('2026-12-26','10:00','Europe/Rome'),arr=core.instant('2026-12-26','17:00','Asia/Riyadh');assert.equal(core.duration(arr-dep),'5h 0m');assert.equal(core.instant('2026-12-26','10:00','Bad/Zone'),null);
+console.log('PASS: independent record merge, conflict detection, deletion, currency conversion and timezone duration.');

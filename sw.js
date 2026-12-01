@@ -1,9 +1,15 @@
 /* Thai Planner: static shell only. Never cache script.google.com responses or user data. */
-const CACHE_NAME='thai-planner-shell-v6';
+const CACHE_NAME='thai-planner-shell-v9';
 const SCOPE='/thailand-planner/';
 const BASE= SCOPE;
 const EXTERNAL_ASSETS=[
   '/thailand-planner/app.js',
+  '/thailand-planner/planner-core.js',
+  '/thailand-planner/planner-features.js',
+  '/thailand-planner/manifest.json',
+  '/thailand-planner/apple-touch-icon.png',
+  '/thailand-planner/icon-192.png',
+  '/thailand-planner/icon-512.png',
   '/thailand-planner/styles.css',
   'https://cdn.tailwindcss.com',
   'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css',
@@ -13,7 +19,8 @@ const EXTERNAL_ASSETS=[
 self.addEventListener('install',event=>{
   event.waitUntil(caches.open(CACHE_NAME).then(async cache=>{
     await cache.add(BASE);
-    await Promise.allSettled(EXTERNAL_ASSETS.map(url=>cache.add(url)));
+    await cache.addAll(EXTERNAL_ASSETS.filter(url=>url.startsWith(SCOPE)));
+    await Promise.allSettled(EXTERNAL_ASSETS.filter(url=>!url.startsWith(SCOPE)).map(url=>cache.add(url)));
     self.skipWaiting();
   }));
 });
@@ -36,7 +43,7 @@ self.addEventListener('fetch',event=>{
     }).catch(()=>caches.match(BASE)));
     return;
   }
-  if(EXTERNAL_ASSETS.includes(url.href)||url.origin===self.location.origin){
+  if(EXTERNAL_ASSETS.includes(url.href)||url.origin===self.location.origin||['fonts.gstatic.com','cdnjs.cloudflare.com'].includes(url.hostname)){
     event.respondWith(caches.match(request).then(cached=>{
       const network=fetch(request).then(async response=>{
         if(response.ok||response.type==='opaque'){
@@ -44,7 +51,7 @@ self.addEventListener('fetch',event=>{
         }
         return response;
       });
-      return cached||network;
+      if(cached){event.waitUntil(network.catch(()=>{}));return cached;}return network;
     }));
   }
 });
