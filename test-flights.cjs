@@ -25,3 +25,12 @@ vm.runInContext(`const thaiEsc=x=>String(x??'');const thaiBtn=()=>'';const thaiL
 const html=vm.runInContext("thaiFlightCard(tripData.flights,'ANDATA')",ctx);
 assert.match(html,/Scalo · Abu Dhabi · 2h 0m/);assert.match(html,/14h 20m/);assert.match(html,/<sup>\+1<\/sup>/);assert.ok(!html.includes('VOL-test'));
 console.log('PASS: readable budget titles, historical payment rename, compact flight card, layover and overnight arrival');
+vm.runInContext(`tripData.flights.push({_uid:'c',bookingGroup:'VOL-test',international:true,route:'Andata',from:'Bangkok (Thailandia) BKK',to:'Abu Dhabi (EAU) AUH',date:'2027-01-10',depart:'08:30',arrivalDate:'2027-01-10',arrive:'12:20'},{_uid:'d',bookingGroup:'VOL-test',international:true,route:'Andata',from:'Abu Dhabi (EAU) AUH',to:'Roma (Italia) FCO',date:'2027-01-11',depart:'02:10',arrivalDate:'2027-01-11',arrive:'05:30'});plannerReconcile()`,ctx);
+assert.equal(vm.runInContext('plannerFlightJourneys(tripData.flights).map(j=>j.label+":"+j.legs.length).join(",")',ctx),'ANDATA:2,RITORNO:2');
+assert.equal(vm.runInContext('tripData.expenses[0].title',ctx),'Voli internazionali · FCO ↔ BKK');
+assert.equal(vm.runInContext('tripData.expenses.length',ctx),1);
+assert.equal(vm.runInContext('tripData.plannedExpenses.length',ctx),0);
+const roundtrip=vm.runInContext('plannerFlightJourneys(tripData.flights).map(j=>thaiFlightCard(j.legs,j.label)).join("")',ctx);
+assert.match(roundtrip,/14h 20m/);assert.match(roundtrip,/27h 0m/);assert.match(roundtrip,/13h 50m/);assert.ok(!roundtrip.includes('337h'));assert.ok(!roundtrip.includes('379h'));
+assert.equal(vm.runInContext('tripData.flights[2].route',ctx),'Andata');
+console.log('PASS: legacy round trip split into two journeys, single paid booking preserved, no record mutation');

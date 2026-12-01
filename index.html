@@ -25,29 +25,11 @@
       })();
     </script>
 
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    colors: {
-                        brand: {
-                            50: '#effaf9', 100: '#d9f1ee', 200: '#b8e2dd', 300: '#8acbc6', 400: '#62b4ae', 500: '#3c9e9b', 600: '#287f80', 700: '#20676a', 800: '#1b5156', 900: '#163f46', 950: '#0e3037',
-                        }
-                    }
-                }
-            }
-        }
-    </script>
-    <!-- FontAwesome & Fonts -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/thailand-planner/utilities.css?v=14">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.0/Sortable.min.js"></script>
-    <link rel="stylesheet" href="/thailand-planner/styles.css?v=13">
+    <link rel="stylesheet" href="/thailand-planner/styles.css?v=14">
 </head>
-<body class="bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-100 min-h-screen transition-colors duration-200" onload="initApp()">
+<body data-planner-ready="false" data-active-tab="itinerary" class="bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-100 min-h-screen transition-colors duration-200" onload="initApp()">
     <div id="app" class="flex flex-col min-h-screen">
         <!-- Top Bar -->
         <header class="thai-header sticky top-0 z-40 bg-white/95 dark:bg-slate-800/95 backdrop-blur border-b border-slate-200 dark:border-slate-700 px-4 lg:px-8 py-3">
@@ -72,7 +54,7 @@
             <div class="thai-header-actions">
                 <div class="thai-converter flex flex-wrap items-center gap-2 min-w-0">
                     <div class="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-xl px-2 py-1.5 text-xs">
-                        <i class="fa-solid fa-coins text-teal-500" aria-hidden="true"></i>
+                        <i class="fa-solid fa-coins text-teal-500" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><ellipse cx="9" cy="5" rx="6" ry="3"/><path d="M3 5v8c0 1.7 2.7 3 6 3M3 9c0 1.7 2.7 3 6 3M15 5v4"/><ellipse cx="16" cy="13" rx="5" ry="3"/><path d="M11 13v5c0 1.7 2.2 3 5 3s5-1.3 5-3v-5"/></svg></i>
                         <input type="number" id="eur-input" placeholder="€" aria-label="Importo in euro" oninput="convertCurrency('eur')" class="w-14 sm:w-16 min-w-0 bg-white dark:bg-slate-800 rounded border px-1 py-1.5 text-center" />
                         <span>=</span>
                         <input type="number" id="thb-input" placeholder="THB" aria-label="Importo in baht" oninput="convertCurrency('thb')" class="w-16 sm:w-20 min-w-0 bg-white dark:bg-slate-800 rounded border px-1 py-1.5 text-center" />
@@ -81,44 +63,47 @@
                 </div>
                 <!-- Barra strumenti -->
                 <div class="thai-header-tools flex items-center gap-1">
-                    <button type="button" onclick="thaiRefresh()" class="p-2.5 min-w-[44px] min-h-[44px] text-slate-600 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-xl transition" title="Aggiorna i dati dal database" aria-label="Aggiorna i dati dal database"><i class="fa-solid fa-rotate" aria-hidden="true"></i></button>
-                    <button type="button" onclick="thaiToggleTheme()" class="p-2.5 min-w-[44px] min-h-[44px] text-slate-600 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-xl transition" title="Cambia modalità giorno o notte" aria-label="Cambia modalità giorno o notte"><i class="fa-solid fa-moon dark:hidden" aria-hidden="true"></i><i class="fa-solid fa-sun hidden dark:inline" aria-hidden="true"></i></button>
+                    <button type="button" onclick="thaiRefresh()" class="p-2.5 min-w-[44px] min-h-[44px] text-slate-600 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-xl transition" title="Aggiorna i dati dal database" aria-label="Aggiorna i dati dal database"><i class="fa-solid fa-rotate" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7"/></svg></i></button>
+                    <button type="button" onclick="thaiToggleTheme()" class="p-2.5 min-w-[44px] min-h-[44px] text-slate-600 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-xl transition" title="Cambia modalità giorno o notte" aria-label="Cambia modalità giorno o notte"><i class="fa-solid fa-moon dark:hidden" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M20 15a9 9 0 0 1-11-11 9 9 0 1 0 11 11Z"/></svg></i><i class="fa-solid fa-sun hidden dark:inline" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.5 1.5m11.2 11.2 1.5 1.5m0-14.2-1.5 1.5M6.4 17.6l-1.5 1.5"/></svg></i></button>
                     <details id="thai-tools-menu" class="relative">
-                        <summary class="cursor-pointer p-2.5 min-w-[44px] min-h-[44px] inline-flex items-center justify-center text-slate-600 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-xl transition" title="Altri strumenti e impostazioni" aria-label="Apri altri strumenti e impostazioni" style="list-style:none"><i class="fa-solid fa-ellipsis-vertical" aria-hidden="true"></i></summary>
+                        <summary class="cursor-pointer p-2.5 min-w-[44px] min-h-[44px] inline-flex items-center justify-center text-slate-600 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-xl transition" title="Altri strumenti e impostazioni" aria-label="Apri altri strumenti e impostazioni" style="list-style:none"><i class="fa-solid fa-ellipsis-vertical" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg></i></summary>
                         <div class="absolute right-0 top-full mt-2 w-[min(90vw,285px)] max-h-[75vh] overflow-y-auto z-50 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 rounded-2xl shadow-2xl p-3 space-y-1 text-sm">
                             <div class="font-bold text-slate-800 dark:text-slate-100 px-2 py-2">Strumenti e impostazioni</div>
-                            <button type="button" onclick="thaiShowBackups()" class="flex items-center w-full text-left gap-3 px-3 py-3 min-h-[44px] rounded-xl hover:bg-slate-100 dark:hover:bg-slate-700" title="Consulta e ripristina i backup"><i class="fa-solid fa-box-archive w-5 text-center" aria-hidden="true"></i><span>Backup e ripristino</span></button>
-                            <button type="button" onclick="thaiOpenTripSettings()" class="flex items-center w-full text-left gap-3 px-3 py-3 min-h-[44px] rounded-xl hover:bg-slate-100 dark:hover:bg-slate-700"><i class="fa-solid fa-calendar-days w-5 text-center" aria-hidden="true"></i><span>Date del viaggio</span></button>
+                            <button type="button" data-needs-data onclick="thaiShowBackups()" class="flex items-center w-full text-left gap-3 px-3 py-3 min-h-[44px] rounded-xl hover:bg-slate-100 dark:hover:bg-slate-700" title="Consulta e ripristina i backup"><i class="fa-solid fa-box-archive w-5 text-center" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v12h14V8m-9 4h4"/></svg></i><span>Backup e ripristino</span></button>
+                            <button type="button" data-needs-data onclick="thaiOpenTripSettings()" class="flex items-center w-full text-left gap-3 px-3 py-3 min-h-[44px] rounded-xl hover:bg-slate-100 dark:hover:bg-slate-700"><i class="fa-solid fa-calendar-days w-5 text-center" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-14 4h2m4 0h2m-8 3h2m4 0h2"/></svg></i><span>Date del viaggio</span></button>
                             <div class="border-t border-slate-200 dark:border-slate-600 my-2"></div>
-                            <button type="button" onclick="exportJSONData()" class="flex items-center w-full text-left gap-3 px-3 py-3 min-h-[44px] rounded-xl hover:bg-slate-100 dark:hover:bg-slate-700" title="Scarica una copia JSON dei dati"><i class="fa-solid fa-download w-5 text-center" aria-hidden="true"></i><span>Esporta dati JSON</span></button>
-                            <button type="button" onclick="importJSONPrompt()" class="flex items-center w-full text-left gap-3 px-3 py-3 min-h-[44px] rounded-xl hover:bg-slate-100 dark:hover:bg-slate-700" title="Importa dati da un file JSON"><i class="fa-solid fa-file-import w-5 text-center" aria-hidden="true"></i><span>Importa dati JSON</span></button>
-                            <button type="button" onclick="thaiResolveConflict()" id="thai-conflict-button" class="hidden w-full text-left px-3 py-3 min-h-[44px] rounded-xl text-red-600 font-bold" title="Risolvi un conflitto di sincronizzazione">⚠ Risolvi conflitto</button>
+                            <button type="button" data-needs-data onclick="exportJSONData()" class="flex items-center w-full text-left gap-3 px-3 py-3 min-h-[44px] rounded-xl hover:bg-slate-100 dark:hover:bg-slate-700" title="Scarica una copia JSON dei dati"><i class="fa-solid fa-download w-5 text-center" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></i><span>Esporta dati JSON</span></button>
+                            <button type="button" data-needs-data onclick="importJSONPrompt()" class="flex items-center w-full text-left gap-3 px-3 py-3 min-h-[44px] rounded-xl hover:bg-slate-100 dark:hover:bg-slate-700" title="Importa dati da un file JSON"><i class="fa-solid fa-file-import w-5 text-center" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M13 3H5v18h14V9l-6-6Zm0 0v6h6M2 14h10m-3-3 3 3-3 3"/></svg></i><span>Importa dati JSON</span></button>
+                            <button type="button" data-needs-data onclick="thaiResolveConflict()" id="thai-conflict-button" class="hidden w-full text-left px-3 py-3 min-h-[44px] rounded-xl text-red-600 font-bold" title="Risolvi un conflitto di sincronizzazione">⚠ Risolvi conflitto</button>
                         </div>
                     </details>
                 </div>
             </div>
         </header>
 
+        <!-- Load/authentication state, separate from the trip data. -->
+        <section id="planner-loading" class="planner-loading" aria-live="polite"><h2>Thailand Planner</h2><p id="planner-loading-message">Caricamento dei dati del viaggio…</p><button type="button" class="thai-action" onclick="thaiRetryAccess()">Accedi / Riprova</button></section>
+        <div id="planner-render-warning" class="planner-render-warning" role="alert" hidden><span></span><button type="button" class="thai-action" onclick="renderApp()">Aggiorna schermata</button></div>
         <!-- Main Layout -->
-        <div class="flex-1 flex flex-col md:flex-row max-w-7xl w-full mx-auto p-3 sm:p-6 gap-6">
+        <div id="planner-layout" class="flex-1 flex flex-col md:flex-row max-w-7xl w-full mx-auto p-3 sm:p-6 gap-6">
             <!-- Sidebar -->
             <aside id="planner-sidebar" class="w-full md:w-80 flex-shrink-0 flex flex-col space-y-4">
                 <nav aria-label="Sezioni del planner" class="planner-nav order-1 md:order-1 bg-white dark:bg-slate-800 p-2 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 grid grid-cols-2 md:grid-cols-1 gap-1">
                     <button onclick="switchTab('itinerary')" data-tab="itinerary" class="tab-btn active w-full flex items-center gap-3 px-4 py-3 rounded-xl font-medium text-sm transition text-left text-brand-600 bg-brand-50 dark:bg-brand-900/30 dark:text-brand-400">
-                        <i class="fa-solid fa-calendar-days text-base w-5 text-center"></i>
+                        <i class="fa-solid fa-calendar-days text-base w-5 text-center" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-14 4h2m4 0h2m-8 3h2m4 0h2"/></svg></i>
                         <span>Itinerario</span>
                     </button>
-                    <button onclick="switchTab('today')" data-tab="today" class="tab-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl font-medium text-sm transition text-left text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700/50"><i class="fa-solid fa-sun text-base w-5 text-center"></i><span>Oggi</span></button>
+                    <button onclick="switchTab('today')" data-tab="today" class="tab-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl font-medium text-sm transition text-left text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700/50"><i class="fa-solid fa-sun text-base w-5 text-center" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.5 1.5m11.2 11.2 1.5 1.5m0-14.2-1.5 1.5M6.4 17.6l-1.5 1.5"/></svg></i><span>Oggi</span></button>
                     <button onclick="switchTab('budget')" data-tab="budget" class="tab-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl font-medium text-sm transition text-left text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700/50">
-                        <i class="fa-solid fa-wallet text-base w-5 text-center"></i>
+                        <i class="fa-solid fa-wallet text-base w-5 text-center" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M20 8V5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h15v-5"/><rect x="13" y="9" width="9" height="7" rx="1"/><path d="M16 12.5h.1"/></svg></i>
                         <span>Budget & Costi</span>
                     </button>
                     <button onclick="switchTab('checklist')" data-tab="checklist" class="tab-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl font-medium text-sm transition text-left text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700/50">
-                        <i class="fa-solid fa-list-check text-base w-5 text-center"></i>
+                        <i class="fa-solid fa-list-check text-base w-5 text-center" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="m3 6 2 2 3-4m-5 9 2 2 3-4m-5 9 2 2 3-4M11 6h10m-10 7h10m-10 7h10"/></svg></i>
                         <span>To Do</span>
                     </button>
                     <button onclick="switchTab('notes')" data-tab="notes" class="tab-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl font-medium text-sm transition text-left text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700/50">
-                        <i class="fa-solid fa-note-sticky text-base w-5 text-center"></i>
+                        <i class="fa-solid fa-note-sticky text-base w-5 text-center" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M4 3h16v12l-6 6H4zM14 21v-6h6M7 8h10M7 12h5"/></svg></i>
                         <span>Note & Link Utili</span>
                     </button>
                 </nav>
@@ -126,13 +111,13 @@
                 <!-- Voli -->
                 <section class="flight-card order-3 md:order-2 bg-amber-50 dark:bg-amber-950/20 text-slate-800 dark:text-slate-100 p-4 rounded-2xl border border-amber-200 dark:border-amber-800 shadow-sm space-y-3 text-xs">
                   <div class="flex items-center justify-between gap-2 flex-wrap"><h2 class="font-bold text-base">✈️ Voli internazionali</h2><button type="button" class="thai-action" onclick="thaiEditFlight(-1,-1,'Andata')">+ Aggiungi</button></div>
-                  <div id="thai-flights-list" class="space-y-2"><p>Accedi per visualizzare i voli.</p></div><div class="border-t border-amber-300 dark:border-amber-700 pt-3"><div class="flex items-center justify-between gap-2 mb-2"><h3 class="font-bold text-sm">🛫 Voli interni</h3><button type="button" onclick="thaiEditFlight(-1)" class="thai-action">+ Aggiungi</button></div><div id="thai-domestic-list" class="space-y-2"></div></div>
+                  <div id="thai-flights-list" class="space-y-2"><p>Caricamento voli…</p></div><div class="border-t border-amber-300 dark:border-amber-700 pt-3"><div class="flex items-center justify-between gap-2 mb-2"><h3 class="font-bold text-sm">🛫 Voli interni</h3><button type="button" onclick="thaiEditFlight(-1)" class="thai-action">+ Aggiungi</button></div><div id="thai-domestic-list" class="space-y-2"></div></div>
                 </section>
 
                 <!-- Viaggiatrici -->
                 <section class="travellers-card order-4 md:order-3 bg-white dark:bg-slate-800 p-4 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm space-y-2 text-xs">
                     <h2 class="font-bold text-sm flex items-center gap-2 text-brand-600 dark:text-brand-400">
-                        <i class="fa-solid fa-user-group"></i> Le Viaggiatrici
+                        <i class="fa-solid fa-user-group" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><circle cx="9" cy="8" r="3"/><path d="M2 21v-3a7 7 0 0 1 14 0v3M16 5a3 3 0 0 1 0 6m2 3a5 5 0 0 1 4 5v2"/></svg></i> Le Viaggiatrici
                     </h2>
                     <div class="flex items-center justify-between bg-slate-50 dark:bg-slate-700/50 p-2.5 rounded-xl">
                         <span class="font-semibold text-slate-700 dark:text-slate-200">Barbara & Laura 🐨 🥙</span>
@@ -164,7 +149,7 @@
                     <div class="bg-white dark:bg-slate-800 p-5 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm space-y-4">
                         <div class="flex flex-wrap justify-between items-start gap-3 border-b border-slate-100 dark:border-slate-700 pb-3">
                             <div>
-                                <h2 class="font-bold text-lg"><i class="fa-solid fa-wallet text-teal-500"></i> Riepilogo Budget & Spese</h2>
+                                <h2 class="font-bold text-lg"><i class="fa-solid fa-wallet text-teal-500" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M20 8V5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h15v-5"/><rect x="13" y="9" width="9" height="7" rx="1"/><path d="M16 12.5h.1"/></svg></i> Riepilogo Budget & Spese</h2>
                                 <p class="text-xs text-slate-500">Inserimento manuale e gestione spese condivise.</p>
                             </div>
                             <div class="flex flex-col items-end gap-2 text-right shrink-0">
@@ -240,7 +225,7 @@
                 <section id="tab-checklist" class="tab-content checklist-page hidden space-y-4">
                     <div class="bg-white dark:bg-slate-800 p-5 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm space-y-4">
                         <div class="flex justify-between items-center">
-                            <h2 class="font-bold text-lg"><i class="fa-solid fa-clipboard-check text-brand-500"></i> To Do Checklist</h2>
+                            <h2 class="font-bold text-lg"><i class="fa-solid fa-clipboard-check text-brand-500" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><rect x="5" y="5" width="14" height="16" rx="2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="m9 14 2 2 4-5"/></svg></i> To Do Checklist</h2>
                             <button onclick="openTodoModal()" class="px-3 py-1.5 bg-brand-500 text-white rounded-xl text-xs font-bold">+ Aggiungi Task</button>
                         </div>
                         <div id="todo-progress-summary" aria-live="polite"></div>
@@ -252,7 +237,7 @@
                 <section id="tab-notes" class="tab-content notes-page hidden space-y-4">
                     <div class="bg-white dark:bg-slate-800 p-5 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm space-y-4">
                         <div class="flex justify-between items-center">
-                            <h2 class="font-bold text-lg"><i class="fa-solid fa-note-sticky text-teal-500"></i> Note Generali & Link Utili</h2>
+                            <h2 class="font-bold text-lg"><i class="fa-solid fa-note-sticky text-teal-500" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M4 3h16v12l-6 6H4zM14 21v-6h6M7 8h10M7 12h5"/></svg></i> Note Generali & Link Utili</h2>
                             <button onclick="openNoteModal()" class="px-3 py-1.5 bg-sky-500 text-white rounded-xl text-xs font-bold">+ Aggiungi Nota</button>
                         </div>
                         <div id="notes-container" class="space-y-3"></div>
@@ -274,7 +259,7 @@
     </div>
 
     <!-- MODALE SPESA -->
-    <div id="expense-modal" class="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div id="expense-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" class="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm hidden flex items-center justify-center p-4">
         <div class="bg-white dark:bg-slate-800 rounded-2xl max-w-md w-full p-6 border border-slate-200 dark:border-slate-700 shadow-xl space-y-4">
             <h3 id="modal-title" class="font-bold text-base text-slate-800 dark:text-slate-100">Nuova Spesa</h3>
             <input type="hidden" id="expense-edit-index" value="-1">
@@ -283,7 +268,7 @@
                 <input type="text" id="exp-title-input" placeholder="Es. Cena sul mare, Taxi, Hotel..." class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2">
             </div>
             <div class="space-y-1 text-xs">
-                <label class="font-semibold text-slate-600 dark:text-slate-300">Importo (€)</label>
+                <label class="font-semibold text-slate-600 dark:text-slate-300" for="exp-amount-input">Importo</label>
                 <select id="planner-exp-currency" class="thai-field"><option>EUR</option><option>THB</option></select><input type="number" step="0.01" id="exp-amount-input" placeholder="0.00" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2">
             </div>
             <div class="space-y-1 text-xs">
@@ -372,6 +357,6 @@
     <div id="thai-flight-modal" class="hidden fixed inset-0 z-[90] bg-black/65 items-start justify-center p-3 overflow-y-auto"><div class="bg-white dark:bg-slate-800 w-full max-w-xl rounded-xl p-5 my-8 mx-auto space-y-3"><h2 class="text-lg font-bold">✈️ Gestisci volo</h2><form onsubmit="thaiSaveFlight(event)" class="grid sm:grid-cols-2 gap-3"><label class="text-sm font-medium">Tipologia<select id="thai-flight-route" class="thai-field w-full"><option value="Andata">Andata</option><option value="Ritorno">Ritorno</option><option value="Interno">Interno</option></select></label><label class="text-sm font-medium">Compagnia<input id="thai-flight-company" type="text" class="thai-field w-full" ></label><label class="text-sm font-medium">Numero volo<input id="thai-flight-number" type="text" class="thai-field w-full" ></label><label class="text-sm font-medium">Data<input id="thai-flight-date" type="date" class="thai-field w-full" ></label><label class="text-sm font-medium">Aeroporto partenza<input id="thai-flight-from" type="text" class="thai-field w-full" required></label><label class="text-sm font-medium">Aeroporto arrivo<input id="thai-flight-to" type="text" class="thai-field w-full" required></label><label class="text-sm font-medium">Orario partenza<input id="thai-flight-depart" type="time" class="thai-field w-full" ></label><label class="text-sm font-medium">Orario arrivo<input id="thai-flight-arrive" type="time" class="thai-field w-full" ></label><label class="text-sm font-medium">Data arrivo<input id="thai-flight-arrivalDate" type="date" class="thai-field w-full"></label><label class="text-sm font-medium">Terminal partenza<input id="thai-flight-fromTerminal" type="text" class="thai-field w-full"></label><label class="text-sm font-medium">Terminal arrivo<input id="thai-flight-toTerminal" type="text" class="thai-field w-full"></label><label class="text-sm font-medium">Durata volo (es. 1h 20m)<input id="thai-flight-duration" type="text" class="thai-field w-full"></label><label class="text-sm font-medium">Bagaglio<input id="thai-flight-baggage" type="text" class="thai-field w-full"></label><label class="text-sm font-medium">Prezzo totale prenotazione (una sola volta per gruppo)<input id="thai-flight-price" type="number" min="0" step="0.01" class="thai-field w-full"></label><label class="text-sm font-medium">Pagato da<select id="thai-flight-paidBy" class="thai-field w-full"><option value="">Da definire</option><option value="Barbara">Barbara</option><option value="Laura">Laura</option></select></label><label class="text-sm font-medium">PNR prenotazione<input id="thai-flight-reference" type="text" class="thai-field w-full" ></label><label class="text-sm font-medium">Link biglietto<input id="thai-flight-link" type="text" class="thai-field w-full" ></label><label>Gruppo prenotazione (automatico con scali; modificabile)<input id="thai-flight-bookingGroup" class="thai-field"></label><label>Budget<select id="thai-flight-budgetMode" class="thai-field"><option value="auto">Collega automaticamente</option><option value="manual">Già registrato separatamente / escludi</option></select></label><label>Stato pagamento<select id="thai-flight-paymentStatus" class="thai-field"><option value="planned">Da pagare / saldo residuo</option><option value="paid">Interamente pagato</option></select></label><label>Valuta<select id="thai-flight-costCurrency" class="thai-field"><option>EUR</option><option>THB</option></select></label><label>Fuso partenza (IANA, es. Europe/Rome)<input id="thai-flight-fromZone" class="thai-field"></label><label>Fuso arrivo (IANA, es. Asia/Bangkok)<input id="thai-flight-toZone" class="thai-field"></label><label>Apertura check-in<input id="thai-flight-checkinBy" type="datetime-local" class="thai-field"></label><label class="text-sm font-medium">Note<input id="thai-flight-notes" type="text" class="thai-field w-full" ></label><div class="sm:col-span-2 space-y-3"><div id="thai-extra-legs" class="space-y-3"></div><button type="button" class="thai-action" onclick="thaiAddFlightLeg()">+ Aggiungi scalo / tratta</button><p class="text-xs opacity-75">Aggiungi ogni tratta successiva: il gruppo e il prezzo della prenotazione restano unici. Indica data e fuso orario per calcolare lo scalo.</p></div><div class="sm:col-span-2 flex justify-end gap-2"><button type="button" onclick="thaiFlightModalClose()" class="thai-action">Annulla</button><button type="submit" class="thai-action">Salva prenotazione</button></div></form></div></div>
     <div id="thai-backups-modal" class="hidden fixed inset-0 z-[90] bg-black/65 p-3 overflow-y-auto"><div class="bg-white dark:bg-slate-800 rounded-2xl p-5 max-w-xl mx-auto my-8 space-y-3"><h2 class="font-bold text-lg">🗂️ Backup del planner</h2><p class="text-xs opacity-75">Il ripristino sostituisce i dati attuali per entrambi i dispositivi. Prima viene conservato un backup della versione corrente.</p><div id="thai-backups-list"></div><button class="thai-action" onclick="document.getElementById('thai-backups-modal').classList.add('hidden')">Chiudi</button></div></div>
 
-    <script src="/thailand-planner/planner-core.js?v=13" defer></script><script src="/thailand-planner/app.js?v=13" defer></script><script src="/thailand-planner/planner-features.js?v=13" defer></script>
-<nav class="planner-mobile-nav" aria-label="Navigazione rapida"><button data-mobile-tab="itinerary" class="active" aria-current="page" onclick="switchTab('itinerary')"><i class="fa-solid fa-calendar-days" aria-hidden="true"></i><span>Viaggio</span></button><button data-mobile-tab="today"  onclick="switchTab('today')"><i class="fa-solid fa-sun" aria-hidden="true"></i><span>Oggi</span></button><button data-mobile-tab="budget"  onclick="switchTab('budget')"><i class="fa-solid fa-wallet" aria-hidden="true"></i><span>Budget</span></button><button data-mobile-tab="checklist"  onclick="switchTab('checklist')"><i class="fa-solid fa-list-check" aria-hidden="true"></i><span>To Do</span></button><button data-mobile-tab="notes"  onclick="switchTab('notes')"><i class="fa-solid fa-note-sticky" aria-hidden="true"></i><span>Note</span></button></nav></body>
+    <script src="/thailand-planner/planner-core.js?v=14" defer></script><script src="/thailand-planner/app.js?v=14" defer></script><script src="/thailand-planner/planner-features.js?v=14" defer></script>
+<nav class="planner-mobile-nav" aria-label="Navigazione rapida"><button data-mobile-tab="itinerary" class="active" aria-current="page" onclick="switchTab('itinerary')"><i class="fa-solid fa-calendar-days" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-14 4h2m4 0h2m-8 3h2m4 0h2"/></svg></i><span>Viaggio</span></button><button data-mobile-tab="today"  onclick="switchTab('today')"><i class="fa-solid fa-sun" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.5 1.5m11.2 11.2 1.5 1.5m0-14.2-1.5 1.5M6.4 17.6l-1.5 1.5"/></svg></i><span>Oggi</span></button><button data-mobile-tab="budget"  onclick="switchTab('budget')"><i class="fa-solid fa-wallet" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M20 8V5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h15v-5"/><rect x="13" y="9" width="9" height="7" rx="1"/><path d="M16 12.5h.1"/></svg></i><span>Budget</span></button><button data-mobile-tab="checklist"  onclick="switchTab('checklist')"><i class="fa-solid fa-list-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="m3 6 2 2 3-4m-5 9 2 2 3-4m-5 9 2 2 3-4M11 6h10m-10 7h10m-10 7h10"/></svg></i><span>To Do</span></button><button data-mobile-tab="notes"  onclick="switchTab('notes')"><i class="fa-solid fa-note-sticky" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M4 3h16v12l-6 6H4zM14 21v-6h6M7 8h10M7 12h5"/></svg></i><span>Note</span></button></nav></body>
 </html>
