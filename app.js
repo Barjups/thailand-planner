@@ -1354,7 +1354,18 @@ function thaiToggleTheme() {
         function thaiRenderFlights(){
             const el=document.getElementById('thai-flights-list'),dom=document.getElementById('thai-domestic-list');if(!el)return;
             const intl=[],domestic=[];
-            for(const [,fs] of plannerGroups()){const priced=fs.filter(f=>Number(f.price)>0);const amounts=new Set(priced.map(f=>Number(f.price)+' '+(f.costCurrency||'EUR')));const cards=plannerFlightJourneys(fs).map(({label,legs})=>thaiFlightCard(legs,label));const money=amounts.size===1?`<div class="flight-booking-price"><span>Totale prenotazione</span><b>${thaiEsc(priced[0].costCurrency==='THB'?Number(priced[0].price).toLocaleString('it-IT',{style:'currency',currency:'THB'}):formatEUR(priced[0].price))}</b></div>`:amounts.size>1?'<div class="flight-booking-price">Verifica gli importi delle tratte</div>':'';const html=`<div class="flight-booking">${cards.join('')}${money}</div>`;(fs.some(f=>f.international)?intl:domestic).push(html);}
+            for(const [,fs] of plannerGroups().sort((a,b)=>{
+    const firstA = plannerFlightOrder(a[1])[0];
+    const firstB = plannerFlightOrder(b[1])[0];
+
+    const dateA = thaiDateAsISO(firstA.date)
+        + ' ' + (firstA.depart || '00:00');
+
+    const dateB = thaiDateAsISO(firstB.date)
+        + ' ' + (firstB.depart || '00:00');
+
+    return dateA.localeCompare(dateB);
+})){const priced=fs.filter(f=>Number(f.price)>0);const amounts=new Set(priced.map(f=>Number(f.price)+' '+(f.costCurrency||'EUR')));const cards=plannerFlightJourneys(fs).map(({label,legs})=>thaiFlightCard(legs,label));const money=amounts.size===1?`<div class="flight-booking-price"><span>Totale prenotazione</span><b>${thaiEsc(priced[0].costCurrency==='THB'?Number(priced[0].price).toLocaleString('it-IT',{style:'currency',currency:'THB'}):formatEUR(priced[0].price))}</b></div>`:amounts.size>1?'<div class="flight-booking-price">Verifica gli importi delle tratte</div>':'';const html=`<div class="flight-booking">${cards.join('')}${money}</div>`;(fs.some(f=>f.international)?intl:domestic).push(html);}
             el.innerHTML=intl.join('')||(thaiHasLoadedData?'<p>Nessun volo internazionale.</p>':'<p>Dati non ancora caricati.</p>');if(dom)dom.innerHTML=domestic.join('')||(thaiHasLoadedData?'<p>Nessun volo interno.</p>':'');
             [el,dom].filter(Boolean).forEach(host=>host.querySelectorAll('details[data-flight-key]').forEach(d=>d.addEventListener('toggle',()=>{if(d.open)thaiOpenFlightCards.add(d.dataset.flightKey);else thaiOpenFlightCards.delete(d.dataset.flightKey);}))); 
         }
