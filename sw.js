@@ -1,17 +1,17 @@
 /* Thai Planner: static shell only. Never cache script.google.com responses or user data. */
-const CACHE_NAME='thai-planner-shell-v16';
+const CACHE_NAME='thai-planner-shell-v17';
 const SCOPE='/thailand-planner/';
 const BASE= SCOPE;
 const EXTERNAL_ASSETS=[
-  '/thailand-planner/app.js?v=16',
-  '/thailand-planner/planner-core.js?v=16',
-  '/thailand-planner/planner-features.js?v=16',
+  '/thailand-planner/app.js?v=17',
+  '/thailand-planner/planner-core.js?v=17',
+  '/thailand-planner/planner-features.js?v=17',
   '/thailand-planner/manifest.json',
   '/thailand-planner/apple-touch-icon.png',
   '/thailand-planner/icon-192.png',
   '/thailand-planner/icon-512.png',
-  '/thailand-planner/styles.css?v=16',
-  '/thailand-planner/utilities.css?v=16',
+  '/thailand-planner/styles.css?v=17',
+  '/thailand-planner/utilities.css?v=17',
   'https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.0/Sortable.min.js'
 ];
 self.addEventListener('install',event=>{

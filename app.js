@@ -283,14 +283,14 @@ function thaiToggleTheme() {
                 if(await thaiAuthError(data))return;
                 if(!thaiValid(data)) throw Error(data.message || 'Dati server non validi');
                 if(thaiDirty || thaiEditingVisible()) { thaiShowSync(); return; }
-                if(thaiHasLoadedData && !thaiAccessBlocked && thaiBase && tripData._revision!==undefined && Number(tripData._revision)===Number(data._revision) && Number(thaiBase._revision)===Number(data._revision)){if(!thaiRenderCompleted)renderApp();thaiShowSync();return;}
+                if(thaiHasLoadedData && !thaiAccessBlocked && thaiBase && tripData._revision!==undefined && Number(tripData._revision)===Number(data._revision) && Number(thaiBase._revision)===Number(data._revision)){if(!thaiRenderCompleted)renderApp();plannerMigrateIgnored();thaiShowSync();return;}
                 tripData=thaiNormalize(data);
                 thaiHasLoadedData=true;thaiAccessBlocked=false;thaiLoginPromptAllowed=true;
                 calculateCountdown();
                 thaiStoreBase(tripData);
                 plannerReconcile();
                 localStorage.setItem(THAI_STORAGE,JSON.stringify(tripData));
-                renderApp();thaiUpdateAccessUI();thaiShowSync();
+                renderApp();thaiUpdateAccessUI();plannerMigrateIgnored();thaiShowSync();
             } catch(e) { console.warn('Lettura remota non riuscita',e); updateSyncStatus('📴 Dati locali / connessione assente','bg-sky-100 text-sky-800'); }
             finally { thaiLoadStarted=false; }
         }
@@ -319,6 +319,25 @@ function thaiToggleTheme() {
             }
             for(const field of Object.keys(local)){
                 if(THAI_SYNC_LISTS.includes(field)||field==='_revision')continue;
+                if(field==='settings'){
+                    const b=base.settings||{},l=local.settings||{},r=remote.settings||{};
+                    const result={...r};
+                    for(const k of new Set([...Object.keys(b),...Object.keys(l),...Object.keys(r)])){
+                        if(k==='alertStates'){
+                            const bs=plannerAlertStates(b),ls=plannerAlertStates(l),rs=plannerAlertStates(r),merged={...rs};
+                            for(const id of new Set([...Object.keys(bs),...Object.keys(ls),...Object.keys(rs)])){
+                                if(ls[id]===bs[id])continue;
+                                if(rs[id]!==bs[id]&&rs[id]!==ls[id]){merged[id]=false;continue;}
+                                if(ls[id]===undefined)delete merged[id];else merged[id]=ls[id];
+                            }
+                            result[k]=merged;continue;
+                        }
+                        const lc=thaiFingerprint(l[k])!==thaiFingerprint(b[k]),rc=thaiFingerprint(r[k])!==thaiFingerprint(b[k]);
+                        if(lc&&rc&&thaiFingerprint(l[k])!==thaiFingerprint(r[k]))return null;
+                        if(lc){if(l[k]===undefined)delete result[k];else result[k]=structuredClone(l[k]);}
+                    }
+                    out.settings=result;continue;
+                }
                 const changedLocal=thaiFingerprint(local[field])!==thaiFingerprint(base[field]);
                 const changedRemote=thaiFingerprint(remote[field])!==thaiFingerprint(base[field]);
                 if(changedLocal&&changedRemote&&thaiFingerprint(local[field])!==thaiFingerprint(remote[field]))return null;
