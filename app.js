@@ -258,7 +258,7 @@ function thaiToggleTheme() {
             if(thaiAccessBlocked) updateSyncStatus('🔒 Accesso richiesto','bg-amber-100 text-amber-800');
             else if(!thaiHasLoadedData) updateSyncStatus(thaiDirty?'⚠️ Modifiche locali da recuperare':'⌛ Dati non caricati','bg-sky-100 text-sky-800');
             else if(thaiConflict) updateSyncStatus('⚠️ Conflitto dati: esporta JSON', 'bg-red-100 text-red-700');
-            else if(thaiDirty) updateSyncStatus(thaiSyncError || (navigator.onLine ? '💾 Modifiche da sincronizzare' : '📴 Salvato offline'), 'bg-sky-100 text-sky-800');
+            else if(thaiDirty) updateSyncStatus(!navigator.onLine ? '📴 Salvato sul telefono · non condiviso' : (thaiSyncError || '💾 Salvato sul telefono · in attesa di invio'), 'bg-sky-100 text-sky-800');
             else if(!navigator.onLine) updateSyncStatus('📴 Dati locali / offline','bg-sky-100 text-sky-800');
             else updateSyncStatus('✅ Sincronizzato', 'bg-emerald-100 text-emerald-700');
         }
@@ -625,7 +625,7 @@ function thaiToggleTheme() {
         function deleteTodo(i){thaiDelete('todo',0,i);}
         function toggleTodo(i){if(!thaiRequireReady()||!tripData.todos[i])return;tripData.todos[i].done=!tripData.todos[i].done;saveDataToSheet();renderApp();}
         function deleteNote(i){thaiDelete('note',0,i);}
-        function deleteExpense(i){thaiDelete('expense',0,i);}
+        function deleteExpense(i){const e=tripData.expenses[i];if(e)plannerBudgetConfirm('Elimina spesa?',e.title+' · '+formatEUR(e.amount)+(e._sourceId?' · Il saldo della prenotazione verrà ricalcolato.':''),()=>tripData.expenses.splice(i,1));}
         function thaiTransportLabel(t){return `${thaiEsc(t.type||'Trasporto')} · ${thaiEsc(t.from||'?')} → ${thaiEsc(t.to||'?')}`;}
 
         function thaiTripStartISO(){return tripData.settings?.tripStart||THAI_DEFAULT_SETTINGS.tripStart;}
@@ -783,11 +783,11 @@ function thaiToggleTheme() {
             const percent=all.length?Math.round(done/all.length*100):0;
             const summary=document.getElementById('todo-progress-summary');
             if(summary)summary.innerHTML=`<div class="thai-todo-toolbar"><span class="text-sm font-bold">${done} di ${all.length} completate</span><span class="text-xs opacity-75">Trascina ☷ per riordinare</span></div><div class="thai-todo-progress" role="progressbar" aria-valuenow="${percent}" aria-valuemin="0" aria-valuemax="100" aria-label="To Do completate"><div style="width:${percent}%"></div></div>`;
-            document.getElementById('todo-list').innerHTML=all.map((t,i)=>`<div class="thai-todo-row ${t.done?'is-done':''}" data-todo-index="${i}">
+            document.getElementById('todo-list').innerHTML=all.map((t,i)=>`<div class="thai-todo-row ${t.done?'is-done':''} ${!t.done&&t.due&&thaiDateAsISO(t.due)&&thaiDateAsISO(t.due)<=plannerToday()?'v16-urgent':''}" data-todo-index="${i}">
               <span class="todo-drag-handle thai-todo-drag" role="img" aria-label="Trascina per riordinare" title="Trascina per riordinare">☷</span>
               <input class="thai-todo-check" type="checkbox" id="thai-todo-${i}" ${t.done?'checked':''} onchange="toggleTodo(${i})" aria-label="Completa ${thaiEsc(t.text||'attività')}" />
               <label for="thai-todo-${i}" class="thai-todo-main"><span class="thai-todo-text ${t.done?'line-through':''}">${thaiEsc(t.text||'Da fare')}</span>
-                ${(t.due||t.owner)?`<span class="thai-todo-meta">${t.due?`<span class="thai-todo-chip">📅 ${thaiEsc(t.due)}</span>`:''}${t.owner?`<span class="thai-todo-chip">👤 ${thaiEsc(t.owner)}</span>`:''}</span>`:''}
+                ${(t.due||t.owner)?`<span class="thai-todo-meta">${t.due?`<span class="thai-todo-chip">📅 ${thaiEsc(t.due)}${!t.done&&thaiDateAsISO(t.due)&&thaiDateAsISO(t.due)<=plannerToday()?' · In scadenza':''}</span>`:''}${t.owner?`<span class="thai-todo-chip">👤 ${thaiEsc(t.owner)}</span>`:''}</span>`:''}
               </label>
               <button type="button" class="thai-todo-action" onclick="openTodoModal(${i})" title="Modifica" aria-label="Modifica To Do">✏️</button>
               <button type="button" class="thai-todo-action danger" onclick="deleteTodo(${i})" title="Elimina" aria-label="Elimina To Do">🗑️</button>
@@ -840,7 +840,7 @@ function thaiToggleTheme() {
         function thaiExpenseIcon(category){
             return ({'Voli':'✈️','Hotel':'🏨','Cibo':'🍜','Trasporti':'🚆','Attività':'🎟️','Shopping':'🛍️','Altro':'🧾'})[category||'Altro'] || '🧾';
         }
-        function thaiOpenForecast(i=-1){
+        function thaiOpenForecast(i=-1){document.getElementById('forecast-inline-error').textContent='';
             if(!thaiRequireReady())return;
             if(i>=0&&tripData.plannedExpenses[i]?._sourceId){plannerEditLinked(i);return;}
             const e=i>=0?tripData.plannedExpenses[i]:{};
@@ -859,27 +859,18 @@ function thaiToggleTheme() {
             const title=document.getElementById('forecast-title').value.trim();
             const raw=document.getElementById('forecast-amount').value;
             const amount=Number(raw);
-            if(!title||raw===''||!Number.isFinite(amount)||amount<0){alert('Inserisci nome e costo valido');return;}
+            if(!title||raw===''||!Number.isFinite(amount)||amount<0){document.getElementById('forecast-inline-error').textContent='Inserisci nome e costo valido.';return;}
             const i=Number(document.getElementById('forecast-edit-index').value);
             const currency=document.getElementById('planner-forecast-currency').value;const rate=currency==='THB'?thaiExchangeRate():1;const val={title,amount:PlannerCore.euro(amount,currency,rate),_originalAmount:amount,_originalCurrency:currency,_conversionRate:rate,category:document.getElementById('forecast-category').value,split:document.getElementById('forecast-split').value};
             if(i>=0)tripData.plannedExpenses[i]={...tripData.plannedExpenses[i],...val};else tripData.plannedExpenses.push({...val,_uid:PlannerCore.id()});
             thaiCloseForecast();saveDataToSheet();renderApp();
         }
         function thaiDeleteForecast(i){
-            if(tripData.plannedExpenses[i]?._sourceId){alert('Modifica o elimina il costo nella prenotazione collegata.');return;}
-            if(!confirm('Eliminare questa previsione?'))return;
-            tripData.plannedExpenses.splice(i,1);saveDataToSheet();renderApp();
-        }
-        function thaiForecastPaid(i){
-            if(!confirm('Spostare questa previsione nelle spese già pagate?'))return;
             const item=tripData.plannedExpenses[i];if(!item)return;
-            const paidBy=prompt('Chi ha pagato questa spesa? Scrivi Barbara oppure Laura:','Barbara');
-            if(paidBy===null)return;
-            const payer=paidBy.trim().toLowerCase()==='laura'?'Laura':paidBy.trim().toLowerCase()==='barbara'?'Barbara':null;
-            if(!payer){alert('Inserisci Barbara o Laura.');return;}
-            tripData.expenses.push({title:item.title,amount:item.amount,category:item.category,split:item.split,payer,_sourceId:item._sourceId});
-            tripData.plannedExpenses.splice(i,1);saveDataToSheet();renderApp();
+            if(item._sourceId){plannerBudgetSheet('Previsione collegata','Per modificare o eliminare il costo, apri la prenotazione collegata.','','Apri prenotazione',()=>plannerOpenLinkedSource(i));return;}
+            plannerBudgetConfirm('Elimina previsione?',item.title+' · '+formatEUR(item.amount),()=>tripData.plannedExpenses.splice(i,1));
         }
+        function thaiForecastPaid(i){plannerPay(i);}
         function thaiRenderForecast(paid,shares){
             const items=tripData.plannedExpenses||[];
             const unpaid=items.reduce((sum,item)=>sum+(Number(item.amount)||0),0);
@@ -955,7 +946,7 @@ function thaiToggleTheme() {
         function openExpenseModal(i=-1){
             if(!thaiRequireReady())return;
             document.getElementById('expense-edit-index').value=i;
-            const exp=i>=0?tripData.expenses[i]:{};
+            const exp=i>=0?tripData.expenses[i]:{};document.getElementById('expense-inline-error').textContent='';
             document.getElementById('modal-title').textContent=i>=0?'Modifica Spesa':'Nuova Spesa';
             document.getElementById('exp-title-input').value=exp.title||'';
             document.getElementById('exp-amount-input').value=exp._originalCurrency==='THB'&&!exp._sourceId?exp._originalAmount:exp.amount??'';document.getElementById('planner-exp-currency').value=exp._originalCurrency==='THB'&&!exp._sourceId?'THB':'EUR';
@@ -968,9 +959,9 @@ function thaiToggleTheme() {
             const title=document.getElementById('exp-title-input').value.trim();
             const raw=document.getElementById('exp-amount-input').value;
             const amount=Number(raw);
-            if(!title||raw===''||!Number.isFinite(amount)||amount<0){alert('Inserisci descrizione e importo valido.');return;}
+            if(!title||raw===''||!Number.isFinite(amount)||amount<0){document.getElementById('expense-inline-error').textContent='Inserisci descrizione e importo valido.';return;}
             const i=Number(document.getElementById('expense-edit-index').value);
-            const currency=document.getElementById('planner-exp-currency').value;const rate=currency==='THB'?thaiExchangeRate():1;const prev=i>=0?tripData.expenses[i]:null;const x={title,amount:PlannerCore.euro(amount,currency,rate),...(prev?._sourceId?{}:{_originalAmount:amount,_originalCurrency:currency,_conversionRate:rate}),payer:document.getElementById('exp-payer-input').value,split:document.getElementById('exp-split-input').value,category:document.getElementById('exp-category-input').value};
+            const currency=document.getElementById('planner-exp-currency').value;const prev=i>=0?tripData.expenses[i]:null;const rate=currency==='THB'?(prev?._originalCurrency==='THB'&&Number(prev._conversionRate)>0?Number(prev._conversionRate):thaiExchangeRate()):1;const x={title,amount:PlannerCore.euro(amount,currency,rate),...(prev?._sourceId?{}:{_originalAmount:amount,_originalCurrency:currency,_conversionRate:rate}),payer:document.getElementById('exp-payer-input').value,split:document.getElementById('exp-split-input').value,category:document.getElementById('exp-category-input').value};
             if(i>=0)tripData.expenses[i]={...tripData.expenses[i],...x};else tripData.expenses.push({...x,_uid:PlannerCore.id()});
             closeExpenseModal();saveDataToSheet();renderApp();
         }
@@ -1272,7 +1263,7 @@ function thaiToggleTheme() {
         }
 
         let thaiFlightEditIndex=-1;
-        function thaiEditingVisible(){return ['thai-modal','expense-modal','thai-forecast-modal','thai-flight-modal','thai-backups-modal','thai-conflict-modal','thai-trip-settings-modal','thai-move-modal'].some(id=>{const e=document.getElementById(id);return e&&!e.classList.contains('hidden');});}
+        function thaiEditingVisible(){return ['planner-budget-sheet','thai-modal','expense-modal','thai-forecast-modal','thai-flight-modal','thai-backups-modal','thai-conflict-modal','thai-trip-settings-modal','thai-move-modal'].some(id=>{const e=document.getElementById(id);return e&&!e.classList.contains('hidden');});}
         function thaiFlightModalClose(){const m=document.getElementById('thai-flight-modal');m.classList.add('hidden');m.classList.remove('flex');}
         const THAI_FLIGHT_FIELDS=['route','company','number','date','arrivalDate','depart','arrive','from','to','fromTerminal','toTerminal','duration','baggage','price','paidBy','reference','link','notes','bookingGroup','costCurrency','fromZone','toZone','checkinBy','budgetMode','paymentStatus'];
         function thaiEditFlight(i=-1,dayIndex=-1,route="Interno"){
